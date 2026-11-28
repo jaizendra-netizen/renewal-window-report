@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/renewal_window_report'
+
+args = ARGV.dup
+if args.empty? || args.include?('-h') || args.include?('--help')
+  warn "usage: renewal-window-report renewals.csv [--today 2026-11-28]\n" \
+       "CSV columns: account, arr, renewal_date (YYYY-MM-DD). More: https://www.onegtmlab.dev/glossary/b2b-saas"
+  exit 2
+end
+file = args.shift
+today = Date.today
+begin
+  until args.empty?
+    flag = args.shift
+    val = args.shift or abort "error: #{flag} needs a value"
+    case flag
+    when '--today'
+      raise ArgumentError, "bad --today #{val.inspect}, expected yyyy-mm-dd" unless val.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+
+      today = Date.strptime(val, '%Y-%m-%d')
+    else abort "error: unknown option #{flag}"
+    end
+  end
+  print RenewalWindowReport.render(RenewalWindowReport.from_csv(File.read(file), today))
+rescue ArgumentError, Date::Error, Errno::ENOENT, CSV::MalformedCSVError => e
+  abort "error: #{e.message}"
+end

@@ -1,0 +1,10 @@
+{
+  "name": "renewal-window-report",
+  "description": "Ruby CLI and library: ARR and accounts by days to renewal (overdue, 0-30, 31-60, 61-90, 91+) from a CSV of renewal dates.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
